@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>نظام علاقة العملاء - نَسَق للأعمال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #05085A; --navy-2: #1a1e7a; --gold: #C6A44E; --paper: #F5F2EA;
+    --steel: #6E7185; --ink: #14162B; --line: #e2ded2; --white: #fff;
+    --ok: #1e8e5a; --warn: #c98a12; --bad: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Tajawal', Tahoma, sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+  button, input, select, textarea { font-family: inherit; font-size: 0.95rem; }
+  .hidden { display: none !important; }
+
+  /* ===== Login ===== */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); }
+  .login-card { background: var(--white); border-radius: 14px; padding: 2.2rem; width: 100%; max-width: 380px; box-shadow: 0 20px 50px rgba(0,0,0,.25); border-top: 5px solid var(--gold); }
+  .brand { font-weight: 800; font-size: 1.9rem; color: var(--navy); text-align: center; }
+  .brand small { display: block; font-size: 0.85rem; font-weight: 500; color: var(--steel); margin-top: .2rem; }
+  .login-card form { margin-top: 1.5rem; display: grid; gap: .8rem; }
+  .err { color: var(--bad); font-size: .88rem; min-height: 1.2em; }
+
+  /* ===== Layout ===== */
+  header { background: var(--navy); color: var(--white); padding: .9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 3px solid var(--gold); }
+  header .brand { color: var(--white); font-size: 1.4rem; text-align: right; }
+  header .brand small { color: #c9cbe0; display: inline; margin-right: .5rem; }
+  .hdr-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .save-state { font-size: .82rem; color: #c9cbe0; }
+  main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  .btn { border: none; border-radius: 8px; padding: .6rem 1.1rem; cursor: pointer; font-weight: 700; background: var(--navy); color: var(--white); }
+  .btn:hover { background: var(--navy-2); }
+  .btn.gold { background: var(--gold); color: var(--navy); }
+  .btn.ghost { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+  .btn.ghost-light { background: transparent; color: var(--white); border: 1px solid rgba(255,255,255,.5); }
+  .btn.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
+  .btn.sm { padding: .35rem .7rem; font-size: .82rem; }
+
+  input, select, textarea { width: 100%; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+  textarea { min-height: 70px; resize: vertical; }
+  label { font-size: .85rem; color: var(--steel); font-weight: 500; display: block; margin-bottom: .25rem; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .kpi { background: var(--white); border-radius: 12px; padding: 1rem 1.2rem; border-right: 4px solid var(--navy); }
+  .kpi.gold { border-right-color: var(--gold); }
+  .kpi.bad { border-right-color: var(--bad); }
+  .kpi .v { font-size: 1.9rem; font-weight: 800; color: var(--navy); }
+  .kpi .l { font-size: .85rem; color: var(--steel); }
+
+  .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+  .toolbar input { flex: 1; min-width: 200px; }
+  .toolbar select { width: auto; min-width: 150px; }
+
+  .table-wrap { background: var(--white); border-radius: 12px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th { background: #efebe0; color: var(--navy); font-weight: 700; font-size: .85rem; text-align: right; padding: .75rem; }
+  td { padding: .75rem; border-top: 1px solid var(--line); font-size: .9rem; vertical-align: middle; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: #faf8f2; }
+  .muted { color: var(--steel); font-size: .82rem; }
+  .empty { text-align: center; padding: 2.5rem; color: var(--steel); }
+
+  .badge { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+  .s-lead { background: #e8eaf8; color: var(--navy); }
+  .s-active { background: #e2f4ea; color: var(--ok); }
+  .s-paused { background: #fbf0dc; color: var(--warn); }
+  .s-ended { background: #eee; color: #666; }
+  .due-over { color: var(--bad); font-weight: 700; }
+  .due-soon { color: var(--warn); font-weight: 700; }
+  .r-good { background: #e2f4ea; color: var(--ok); }
+  .r-mid { background: #fbf0dc; color: var(--warn); }
+  .r-bad { background: #fbe4e1; color: var(--bad); }
+
+  /* ===== Drawer ===== */
+  .overlay { position: fixed; inset: 0; background: rgba(5,8,90,.45); z-index: 50; display: flex; justify-content: flex-start; }
+  .drawer { background: var(--paper); width: 100%; max-width: 720px; height: 100%; overflow-y: auto; padding: 1.5rem; box-shadow: -10px 0 30px rgba(0,0,0,.2); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: .5rem; }
+  .drawer-head h2 { color: var(--navy); font-size: 1.3rem; }
+  .card { background: var(--white); border-radius: 12px; padding: 1.1rem; margin-bottom: 1rem; }
+  .card h3 { color: var(--navy); font-size: 1rem; margin-bottom: .8rem; padding-bottom: .5rem; border-bottom: 2px solid var(--gold); display: flex; justify-content: space-between; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+  .full { grid-column: 1 / -1; }
+  .item { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; margin-bottom: .6rem; font-size: .9rem; }
+  .item-head { display: flex; justify-content: space-between; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .x { cursor: pointer; color: var(--bad); font-size: .85rem; background: none; border: none; }
+  .stars span { cursor: pointer; font-size: 1.3rem; color: #ccc; }
+  .stars span.on { color: var(--gold); }
+
+  .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: .7rem 1.2rem; border-radius: 8px; z-index: 100; font-size: .9rem; }
+
+  @media (max-width: 640px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    header { padding: .8rem 1rem; }
+  }
+
+  /* ===== Print report ===== */
+  #printArea { display: none; }
+  @media print {
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block; padding: 1cm; background: #fff; }
+    #printArea h1 { color: var(--navy); border-bottom: 3px solid var(--gold); padding-bottom: .4rem; margin-bottom: 1rem; }
+    #printArea table { min-width: 0; }
+    #printArea td, #printArea th { border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== شاشة الدخول ===== -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">نَسَق للأعمال<small>نظام علاقة العملاء — دخول الإدارة</small></div>
+    <form id="loginForm">
+      <div>
+        <label for="pwd">كلمة المرور</label>
+        <input type="password" id="pwd" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit" id="loginBtn">دخول</button>
+      <div class="err" id="loginErr"></div>
+      <a href="/" class="muted" style="text-align:center;">← العودة إلى الموقع</a>
+    </form>
+  </div>
+</div>
+
+<!-- ===== التطبيق ===== -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="brand">نَسَق للأعمال<small>نظام علاقة العملاء</small></div>
+    <div class="hdr-actions">
+      <span class="save-state" id="saveState"></span>
+      <a href="/" class="btn ghost-light sm" style="text-decoration:none;">الموقع</a>
+      <button class="btn ghost-light sm" id="logoutBtn">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="بحث بالاسم أو الجهة أو الجوال...">
+      <select id="fStatus"><option value="">كل الحالات</option></select>
+      <select id="fService"><option value="">كل الخدمات</option></select>
+      <button class="btn gold" id="addBtn">+ عميل جديد</button>
+      <button class="btn ghost" id="exportBtn">تصدير Excel</button>
+      <button class="btn ghost hidden" id="importBtn">استيراد عملاء النسخة القديمة</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العميل / الجهة</th>
+            <th>الخدمة</th>
+            <th>الحالة</th>
+            <th>التواصل</th>
+            <th>آخر مراجعة</th>
+            <th>المراجعة القادمة</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="drawerRoot"></div>
+<div id="printArea"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== ثوابت =====
+  var SERVICES = [
+    'تقييم النضج والتميّز المؤسسي',
+    'تطوير وحوكمة الإجراءات',
+    'منظومة الأداء والمؤشرات',
+    'أنظمة الجودة والامتثال',
+    'التميز التشغيلي والكفاءة',
+    'الجاهزية للجوائز والاعتمادات',
+    'الجاهزية لجائزة العمل',
+    'الدعم الشهري / أخرى'
+  ];
+  var STATUS = { lead: 'عميل محتمل', active: 'عميل نشط', paused: 'متوقف مؤقتاً', ended: 'منتهي' };
+  var FREQ = { monthly: 'شهرية', quarterly: 'ربع سنوية', semiannual: 'نصف سنوية', none: 'بدون مراجعة دورية' };
+  var FREQ_MONTHS = { monthly: 1, quarterly: 3, semiannual: 6 };
+  var RESULT = { good: 'على المسار', mid: 'يحتاج متابعة', bad: 'متعثر' };
+  var TOKEN_KEY = 'nsaq_crm_token';
+
+  // ===== الحالة =====
+  var state = { clients: [], updatedAt: 0 };
+  var token = null;
+  var saveTimer = null;
+  var saving = false;
+  var pendingSave = false;
+  var openId = null;
+
+  // ===== أدوات =====
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function fmtDate(d) {
+    if (!d) return '—';
+    try { return new Date(d + 'T00:00:00').toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch (e) { return d; }
+  }
+  function addMonths(dateStr, m) {
+    var d = new Date(dateStr + 'T00:00:00');
+    d.setMonth(d.getMonth() + m);
+    return d.toISOString().slice(0, 10);
+  }
+  function daysUntil(dateStr) {
+    var a = new Date(today() + 'T00:00:00'), b = new Date(dateStr + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3000);
+  }
+  function lastReview(c) {
+    var r = (c.reviews || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    return r[0] || null;
+  }
+  function nextReviewDate(c) {
+    if (c.status === 'ended' || c.status === 'lead') return null;
+    var m = FREQ_MONTHS[c.frequency];
+    if (!m) return null;
+    var lr = lastReview(c);
+    var base = lr ? lr.date : (c.startDate || null);
+    return base ? addMonths(base, m) : today();
+  }
+
+  // ===== الاتصال بالخادم =====
+  function api(action, payload) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return fetch('/api/crm', {
+      method: 'POST', headers: headers,
+      body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (r.status === 401 && action !== 'login') { logout(); throw new Error(data.error || 'انتهت الجلسة'); }
+        if (!r.ok) { var e = new Error(data.error || ('خطأ ' + r.status)); e.status = r.status; throw e; }
+        return data;
+      });
+    });
+  }
+
+  function setSaveState(txt) { $('saveState').textContent = txt; }
+
+  function scheduleSave() {
+    setSaveState('جارٍ الحفظ...');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 700);
+  }
+  function doSave() {
+    saveTimer = null;
+    if (saving) { pendingSave = true; return; }
+    saving = true;
+    api('save', { data: { clients: state.clients }, baseUpdatedAt: state.updatedAt })
+      .then(function (res) {
+        state.updatedAt = res.updatedAt;
+        setSaveState('✓ تم الحفظ ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }));
+      })
+      .catch(function (e) {
+        setSaveState('⚠ لم يُحفظ');
+        alert(e.message);
+      })
+      .then(function () {
+        saving = false;
+        if (pendingSave) { pendingSave = false; doSave(); }
+      });
+  }
+
+  // ===== الدخول والخروج =====
+  function showApp() {
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    setSaveState('جارٍ التحميل...');
+    api('load').then(function (data) {
+      state.clients = data.clients || [];
+      state.updatedAt = data.updatedAt || 0;
+      setSaveState('');
+      checkLegacy();
+      render();
+    }).catch(function (e) {
+      setSaveState('⚠ ' + e.message);
+    });
+  }
+  function logout() {
+    token = null;
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    closeDrawer();
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+  }
+
+  $('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('loginErr').textContent = '';
+    $('loginBtn').disabled = true;
+    api('login', { password: $('pwd').value }).then(function (res) {
+      token = res.token;
+      try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      $('pwd').value = '';
+      showApp();
+    }).catch(function (e) {
+      $('loginErr').textContent = e.message;
+    }).then(function () { $('loginBtn').disabled = false; });
+  });
+  $('logoutBtn').addEventListener('click', logout);
+
+  // ===== العرض الرئيسي =====
+  function fillFilters() {
+    Object.keys(STATUS).forEach(function (k) {
+      $('fStatus').insertAdjacentHTML('beforeend', '<option value="' + k + '">' + STATUS[k] + '</option>');
+    });
+    SERVICES.forEach(function (s) {
+      $('fService').insertAdjacentHTML('beforeend', '<option>' + esc(s) + '</option>');
+    });
+  }
+
+  function renderKpis() {
+    var list = state.clients;
+    var active = list.filter(function (c) { return c.status === 'active'; }).length;
+    var leads = list.filter(function (c) { return c.status === 'lead'; }).length;
+    var overdue = 0, soon = 0;
+    list.forEach(function (c) {
+      var n = nextReviewDate(c);
+      if (!n) return;
+      var d = daysUntil(n);
+      if (d < 0) overdue++; else if (d <= 14) soon++;
+    });
+    var ym = today().slice(0, 7);
+    var monthSessions = list.reduce(function (s, c) {
+      return s + (c.sessions || []).filter(function (x) { return (x.date || '').slice(0, 7) === ym; }).length;
+    }, 0);
+    $('kpis').innerHTML =
+      kpi(list.length, 'إجمالي العملاء', '') +
+      kpi(active, 'عملاء نشطون', '') +
+      kpi(leads, 'عملاء محتملون', 'gold') +
+      kpi(overdue, 'مراجعات متأخرة', overdue ? 'bad' : '') +
+      kpi(soon, 'مراجعات خلال 14 يوماً', 'gold') +
+      kpi(monthSessions, 'جلسات هذا الشهر', '');
+  }
+  function kpi(v, l, cls) { return '<div class="kpi ' + cls + '"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>'; }
+
+  function filtered() {
+    var q = $('q').value.trim().toLowerCase();
+    var fs = $('fStatus').value, fsv = $('fService').value;
+    return state.clients.filter(function (c) {
+      if (fs && c.status !== fs) return false;
+      if (fsv && c.service !== fsv) return false;
+      if (!q) return true;
+      return [c.name, c.org, c.phone, c.email, c.city].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function renderRows() {
+    var list = filtered();
+    if (!list.length) {
+      $('rows').innerHTML = '<tr><td colspan="6" class="empty">' +
+        (state.clients.length ? 'لا توجد نتائج مطابقة.' : 'لا يوجد عملاء بعد — اضغط «+ عميل جديد» للبدء.') + '</td></tr>';
+      return;
+    }
+    // الأولوية: المتأخر أولاً ثم الأقرب موعداً
+    list = list.slice().sort(function (a, b) {
+      var na = nextReviewDate(a) || '9999', nb = nextReviewDate(b) || '9999';
+      return na < nb ? -1 : na > nb ? 1 : 0;
+    });
+    $('rows').innerHTML = list.map(function (c) {
+      var lr = lastReview(c);
+      var n = nextReviewDate(c);
+      var nHtml = '—';
+      if (n) {
+        var d = daysUntil(n);
+        var cls = d < 0 ? 'due-over' : d <= 14 ? 'due-soon' : '';
+        nHtml = '<span class="' + cls + '">' + fmtDate(n) + '</span><div class="muted">' +
+          (d < 0 ? 'متأخرة ' + (-d) + ' يوم' : d === 0 ? 'اليوم' : 'بعد ' + d + ' يوم') + ' · ' + FREQ[c.frequency] + '</div>';
+      }
+      return '<tr class="row" data-id="' + c.id + '">' +
+        '<td><strong>' + esc(c.name) + '</strong><div class="muted">' + esc(c.org || '') + (c.city ? ' · ' + esc(c.city) : '') + '</div></td>' +
+        '<td>' + esc(c.service || '—') + '</td>' +
+        '<td><span class="badge s-' + c.status + '">' + STATUS[c.status] + '</span></td>' +
+        '<td>' + esc(c.phone || '') + '<div class="muted">' + esc(c.email || '') + '</div></td>' +
+        '<td>' + (lr ? fmtDate(lr.date) + ' <span class="badge r-' + lr.result + '">' + RESULT[lr.result] + '</span>' : '—') + '</td>' +
+        '<td>' + nHtml + '</td></tr>';
+    }).join('');
+  }
+
+  function render() { renderKpis(); renderRows(); if (openId) renderDrawer(); }
+
+  $('rows').addEventListener('click', function (ev) {
+    var tr = ev.target.closest('tr.row');
+    if (tr) openDrawer(tr.getAttribute('data-id'));
+  });
+  ['q', 'fStatus', 'fService'].forEach(function (id) { $(id).addEventListener('input', renderRows); });
+
+  // ===== إضافة عميل =====
+  $('addBtn').addEventListener('click', function () {
+    var c = {
+      id: uid(), name: 'عميل جديد', org: '', phone: '', email: '', city: '', sector: '',
+      service: '', status: 'lead', frequency: 'quarterly', startDate: '', rating: 0,
+      notes: '', sessions: [], reviews: [], createdAt: today()
+    };
+    state.clients.unshift(c);
+    scheduleSave();
+    render();
+    openDrawer(c.id);
+  });
+
+  // ===== نافذة تفاصيل العميل =====
+  function getClient(id) { return state.clients.find(function (c) { return c.id === id; }); }
+
+  function openDrawer(id) { openId = id; renderDrawer(); }
+  function closeDrawer() { openId = null; $('drawerRoot').innerHTML = ''; }
+
+  function opt(map, sel) {
+    return Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + map[k] + '</option>'; }).join('');
+  }
+
+  function renderDrawer() {
+    var c = getClient(openId);
+    if (!c) { closeDrawer(); return; }
+    var scrollTop = $('drawerRoot').querySelector('.drawer') ? $('drawerRoot').querySelector('.drawer').scrollTop : 0;
+    var n = nextReviewDate(c);
+
+    var svcOpts = '<option value="">— اختر الخدمة —</option>' + SERVICES.map(function (s) {
+      return '<option' + (s === c.service ? ' selected' : '') + '>' + esc(s) + '</option>';
+    }).join('');
+
+    var stars = [1, 2, 3, 4, 5].map(function (i) {
+      return '<span data-star="' + i + '" class="' + (i <= (c.rating || 0) ? 'on' : '') + '">★</span>';
+    }).join('');
+
+    var reviews = (c.reviews || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var reviewsHtml = reviews.length ? reviews.map(function (r) {
+      return '<div class="item"><div class="item-head"><div><strong>' + fmtDate(r.date) + '</strong> · ' + esc(r.period || '') +
+        ' <span class="badge r-' + r.result + '">' + RESULT[r.result] + '</span>' + (r.score !== '' && r.score != null ? ' · الإنجاز ' + esc(r.score) + '%' : '') +
+        '</div><button class="x" data-del-review="' + r.id + '">✕ حذف</button></div>' +
+        (r.summary ? '<div style="margin-top:.4rem;"><span class="muted">النتيجة:</span> ' + esc(r.summary) + '</div>' : '') +
+        (r.actions ? '<div style="margin-top:.3rem;"><span class="muted">الإجراءات القادمة:</span> ' + esc(r.actions) + '</div>' : '') +
+        '</div>';
+    }).join('') : '<p class="muted">لا توجد مراجعات مسجّلة بعد.</p>';
+
+    var sessions = (c.sessions || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var sessionsHtml = sessions.length ? sessions.map(function (s) {
+      return '<div class="item"><div class="item-head"><div><strong>' + fmtDate(s.date) + '</strong>' + (s.notes ? ' — ' + esc(s.notes) : '') +
+        '</div><button class="x" data-del-session="' + s.id + '">✕</button></div></div>';
+    }).join('') : '<p class="muted">لا توجد جلسات مسجّلة بعد.</p>';
+
+    $('drawerRoot').innerHTML =
+      '<div class="overlay" id="ov"><div class="drawer">' +
+      '<div class="drawer-head"><h2>' + esc(c.name) + '</h2><div style="display:flex;gap:.4rem;">' +
+      '<button class="btn ghost sm" id="printBtn">🖨 تقرير المراجعة</button>' +
+      '<button class="btn sm" id="closeBtn">إغلاق</button></div></div>' +
+
+      '<div class="card"><h3>بيانات العميل</h3><div class="grid2">' +
+      field('name', 'اسم العميل / المسؤول', c.name) +
+      field('org', 'الجهة / المنشأة', c.org) +
+      field('phone', 'الجوال', c.phone, 'tel') +
+      field('email', 'البريد الإلكتروني', c.email, 'email') +
+      field('city', 'المدينة', c.city) +
+      field('sector', 'القطاع / النشاط', c.sector) +
+      '<div><label>الخدمة</label><select data-f="service">' + svcOpts + '</select></div>' +
+      '<div><label>الحالة</label><select data-f="status">' + opt(STATUS, c.status) + '</select></div>' +
+      field('startDate', 'تاريخ بدء التعاقد', c.startDate, 'date') +
+      '<div><label>دورية المراجعة</label><select data-f="frequency">' + opt(FREQ, c.frequency) + '</select></div>' +
+      '<div><label>تقييم العلاقة</label><div class="stars">' + stars + '</div></div>' +
+      '<div><label>المراجعة القادمة</label><div style="padding:.6rem 0;font-weight:700;color:var(--navy);">' + (n ? fmtDate(n) : '—') + '</div></div>' +
+      '<div class="full"><label>ملاحظات</label><textarea data-f="notes">' + esc(c.notes) + '</textarea></div>' +
+      '</div></div>' +
+
+      '<div class="card"><h3>المراجعات الدورية <span class="muted">' + FREQ[c.frequency] + '</span></h3>' +
+      '<div class="grid3">' +
+      '<div><label>تاريخ المراجعة</label><input type="date" id="rvDate" value="' + today() + '"></div>' +
+      '<div><label>الفترة</label><input type="text" id="rvPeriod" placeholder="مثال: الربع الأول 2027"></div>' +
+      '<div><label>نسبة الإنجاز %</label><input type="number" id="rvScore" min="0" max="100"></div>' +
+      '<div><label>النتيجة</label><select id="rvResult">' + opt(RESULT, 'good') + '</select></div>' +
+      '<div class="full"><label>ملخص النتيجة</label><textarea id="rvSummary" placeholder="ما الذي تحقق؟ ما مستوى المؤشرات؟"></textarea></div>' +
+      '<div class="full"><label>الإجراءات / التوصيات القادمة</label><textarea id="rvActions"></textarea></div>' +
+      '</div><button class="btn gold" id="addReview" style="margin:.8rem 0 1rem;">+ تسجيل المراجعة</button>' +
+      reviewsHtml + '</div>' +
+
+      '<div class="card"><h3>الجلسات والتواصل</h3>' +
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;">' +
+      '<input type="date" id="ssDate" value="' + today() + '" style="width:auto;">' +
+      '<input type="text" id="ssNotes" placeholder="ملخص الجلسة أو التواصل" style="flex:1;min-width:180px;">' +
+      '<button class="btn sm" id="addSession">+ إضافة</button></div>' +
+      sessionsHtml + '</div>' +
+
+      '<button class="btn danger" id="delClient">🗑 حذف العميل نهائياً</button>' +
+      '</div></div>';
+
+    var dr = $('drawerRoot').querySelector('.drawer');
+    dr.scrollTop = scrollTop;
+    bindDrawer(c);
+  }
+
+  function field(f, label, val, type) {
+    return '<div><label>' + label + '</label><input type="' + (type || 'text') + '" data-f="' + f + '" value="' + esc(val || '') + '"></div>';
+  }
+
+  function bindDrawer(c) {
+    var root = $('drawerRoot');
+    $('closeBtn').onclick = closeDrawer;
+    $('ov').onclick = function (ev) { if (ev.target.id === 'ov') closeDrawer(); };
+
+    root.querySelectorAll('[data-f]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        var f = el.getAttribute('data-f');
+        c[f] = el.value;
+        if (f === 'name' && !c.name.trim()) c.name = 'بدون اسم';
+        scheduleSave();
+        render();
+      });
+    });
+    root.querySelectorAll('[data-star]').forEach(function (el) {
+      el.onclick = function () { c.rating = parseInt(el.getAttribute('data-star'), 10); scheduleSave(); render(); };
+    });
+
+    $('addReview').onclick = function () {
+      var date = $('rvDate').value;
+      if (!date) { alert('حدد تاريخ المراجعة'); return; }
+      c.reviews = c.reviews || [];
+      c.reviews.push({
+        id: uid(), date: date, period: $('rvPeriod').value.trim(),
+        score: $('rvScore').value, result: $('rvResult').value,
+        summary: $('rvSummary').value.trim(), actions: $('rvActions').value.trim()
+      });
+      scheduleSave(); render(); toast('تم تسجيل المراجعة');
+    };
+    $('addSession').onclick = function () {
+      var date = $('ssDate').value;
+      if (!date) { alert('حدد تاريخ الجلسة'); return; }
+      c.sessions = c.sessions || [];
+      c.sessions.push({ id: uid(), date: date, notes: $('ssNotes').value.trim() });
+      scheduleSave(); render();
+    };
+    root.querySelectorAll('[data-del-review]').forEach(function (el) {
+      el.onclick = function () {
+        if (!confirm('حذف هذه المراجعة؟')) return;
+        var id = el.getAttribute('data-del-review');
+        c.reviews = c.reviews.filter(function (r) { return r.id !== id; });
+        scheduleSave(); render();
+      };
+    });
+    root.querySelectorAll('[data-del-session]').forEach(function (el) {
+      el.onclick = function () {
+        var id = el.getAttribute('data-del-session');
+        c.sessions = c.sessions.filter(function (s) { return s.id !== id; });
+        scheduleSave(); render();
+      };
+    });
+    $('delClient').onclick = function () {
+      if (!confirm('حذف «' + c.name + '» وكل بياناته نهائياً؟')) return;
+      state.clients = state.clients.filter(function (x) { return x.id !== c.id; });
+      closeDrawer(); scheduleSave(); render();
+    };
+    $('printBtn').onclick = function () { printReport(c); };
+  }
+
+  // ===== تقرير المراجعة الدورية (طباعة / PDF) =====
+  function printReport(c) {
+    var reviews = (c.reviews || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var n = nextReviewDate(c);
+    var html = '<h1>تقرير المراجعة الدورية — نَسَق للأعمال</h1>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:1rem;">' +
+      '<tr><th>العميل</th><td>' + esc(c.name) + '</td><th>الجهة</th><td>' + esc(c.org || '—') + '</td></tr>' +
+      '<tr><th>الخدمة</th><td>' + esc(c.service || '—') + '</td><th>دورية المراجعة</th><td>' + FREQ[c.frequency] + '</td></tr>' +
+      '<tr><th>بدء التعاقد</th><td>' + fmtDate(c.startDate) + '</td><th>المراجعة القادمة</th><td>' + (n ? fmtDate(n) : '—') + '</td></tr>' +
+      '</table>';
+    if (!reviews.length) {
+      html += '<p>لا توجد مراجعات مسجّلة.</p>';
+    } else {
+      html += '<table style="width:100%;border-collapse:collapse;"><tr><th>التاريخ</th><th>الفترة</th><th>النتيجة</th><th>الإنجاز</th><th>الملخص</th><th>الإجراءات القادمة</th></tr>' +
+        reviews.map(function (r) {
+          return '<tr><td>' + fmtDate(r.date) + '</td><td>' + esc(r.period || '') + '</td><td>' + RESULT[r.result] + '</td><td>' +
+            (r.score !== '' && r.score != null ? esc(r.score) + '%' : '—') + '</td><td>' + esc(r.summary || '') + '</td><td>' + esc(r.actions || '') + '</td></tr>';
+        }).join('') + '</table>';
+    }
+    html += '<p style="margin-top:2rem;color:#6E7185;font-size:.85rem;">صدر بتاريخ ' + fmtDate(today()) + ' · nsaq-business.com</p>';
+    $('printArea').innerHTML = html;
+    window.print();
+  }
+
+  // ===== تصدير CSV (يفتح في Excel) =====
+  $('exportBtn').addEventListener('click', function () {
+    var head = ['الاسم', 'الجهة', 'الجوال', 'البريد', 'المدينة', 'القطاع', 'الخدمة', 'الحالة', 'بدء التعاقد', 'دورية المراجعة', 'آخر مراجعة', 'نتيجة آخر مراجعة', 'المراجعة القادمة', 'عدد الجلسات', 'التقييم', 'ملاحظات'];
+    var rows = state.clients.map(function (c) {
+      var lr = lastReview(c);
+      return [c.name, c.org, c.phone, c.email, c.city, c.sector, c.service, STATUS[c.status], c.startDate, FREQ[c.frequency],
+        lr ? lr.date : '', lr ? RESULT[lr.result] : '', nextReviewDate(c) || '', (c.sessions || []).length, c.rating || 0, c.notes];
+    });
+    var csv = [head].concat(rows).map(function (r) {
+      return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nsaq-crm-' + today() + '.csv';
+    a.click();
+  });
+
+  // ===== استيراد عملاء النسخة القديمة (المحفوظة في المتصفح) =====
+  function legacyClients() {
+    try { return JSON.parse(localStorage.getItem('nsaq_crm_clients') || '[]'); } catch (e) { return []; }
+  }
+  function checkLegacy() {
+    var old = legacyClients();
+    $('importBtn').classList.toggle('hidden', !old.length);
+    $('importBtn').textContent = 'استيراد ' + old.length + ' عميل من النسخة القديمة';
+  }
+  $('importBtn').addEventListener('click', function () {
+    var old = legacyClients();
+    if (!old.length || !confirm('استيراد ' + old.length + ' عميل محفوظين في هذا المتصفح إلى قاعدة البيانات؟')) return;
+    old.forEach(function (o) {
+      state.clients.push({
+        id: uid(), name: o.name || 'بدون اسم', org: o.org || '', phone: o.phone || '', email: o.email || '',
+        city: '', sector: '', service: '', status: STATUS[o.status] ? o.status : 'lead', frequency: 'quarterly',
+        startDate: '', rating: o.rating || 0, notes: o.notes || '', reviews: [], createdAt: today(),
+        sessions: (o.sessions || []).map(function (s) { return { id: uid(), date: s.date, notes: s.notes || '' }; })
+      });
+    });
+    try { localStorage.setItem('nsaq_crm_clients_imported', localStorage.getItem('nsaq_crm_clients')); localStorage.removeItem('nsaq_crm_clients'); } catch (e) {}
+    scheduleSave(); checkLegacy(); render(); toast('تم الاستيراد');
+  });
+
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && openId) closeDrawer(); });
+  window.addEventListener('beforeunload', function (ev) {
+    if (saving || saveTimer) { ev.preventDefault(); ev.returnValue = ''; }
+  });
+
+  // ===== تشغيل =====
+  fillFilters();
+  try { token = sessionStorage.getItem(TOKEN_KEY); } catch (e) {}
+  if (token) showApp();
+})();
+</script>
+</body>
+</html>
