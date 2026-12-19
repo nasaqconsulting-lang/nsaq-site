@@ -112,30 +112,31 @@
             margin-top: 80px;
             background: linear-gradient(135deg, var(--primary-navy) 0%, #1a2d47 100%);
             color: white;
-            padding: 1.1rem 2rem;
+            padding: 1.75rem 2rem;
             text-align: center;
         }
 
         .hero-inner {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            display: flex;
             align-items: center;
+            justify-content: center;
             gap: 1.75rem;
             max-width: 1100px;
             margin: 0 auto;
+            flex-wrap: wrap-reverse;
         }
 
         .hero-text {
-            min-width: 0;
-            text-align: center;
+            flex: 1;
+            min-width: 260px;
+            max-width: 560px;
         }
 
         .hero-img {
+            flex: 1;
+            min-width: 220px;
+            max-width: 480px;
             width: 100%;
-            height: 200px;
-            min-width: 0;
-            object-fit: cover;
-            display: block;
             border-radius: 10px;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
         }
@@ -1332,13 +1333,8 @@
                 font-size: 1.4rem;
             }
 
-            .hero-inner {
-                grid-template-columns: 1fr;
-            }
-
             .hero-img {
-                order: -1;
-                height: 160px;
+                max-width: 320px;
             }
 
             .services-grid,
@@ -1403,7 +1399,7 @@
         <div class="hub-card">
             <div class="hub-card-icon">📋</div>
             <h3>نماذج التقييم المؤسسي</h3>
-            <p>نماذج تقييم جاهزة لقياس نضج منظومتك المؤسسية والمنظمات غير الربحية.</p>
+            <p>نماذج تقييم جاهزة لقياس نضج منظومتك المؤسسية والمنظمات غير الربحية وجاهزيتك لجائزة العمل.</p>
             <button class="hub-card-btn" onclick="openSectionView('viewAssessments')">استعراض</button>
         </div>
         <div class="hub-card">
@@ -1552,6 +1548,11 @@
             <div class="tool-card" onclick="showToolInfo('assessAward')">
                 <h3>جائزة التميز المؤسسي</h3>
                 <p>قيّم جاهزية منشأتك للترشح لجائزة تكريم المنشآت المتميزة وفق محاور التميز المؤسسي الثمانية</p>
+                <span class="lock-note">بدء التقييم</span>
+            </div>
+            <div class="tool-card" onclick="showToolInfo('assessLabor')">
+                <h3>جائزة العمل</h3>
+                <p>قيّم أهلية منشأتك وجاهزيتها للترشح لجائزة العمل في مساراتها الخمسة، واعرف أنسب مسار للترشح</p>
                 <span class="lock-note">بدء التقييم</span>
             </div>
         </div>
@@ -1766,6 +1767,15 @@
             <h2>جائزة التميز المؤسسي</h2>
             <div class="wizard-progress" id="assessAwardProgress"></div>
             <div id="assessAwardSteps"></div>
+        </div>
+    </div>
+
+    <div id="assessLaborModal" class="modal">
+        <div class="modal-content modal-content-lg">
+            <span class="close-btn" onclick="closeModalById('assessLaborModal')">&times;</span>
+            <h2>الجاهزية لجائزة العمل</h2>
+            <div class="wizard-progress" id="assessLaborProgress"></div>
+            <div id="assessLaborSteps"></div>
         </div>
     </div>
 
@@ -2566,6 +2576,10 @@
                 name: "جائزة التميز المؤسسي",
                 description: "استبيان تفاعلي لقياس جاهزية منشأتك للترشح لجائزة تكريم المنشآت المتميزة، وفق نفس محاور التميز المؤسسي الثمانية، يعطيك فوراً مستوى الجاهزية للترشح، وتصلنا نسخة من النتيجة لنتابع معك."
             },
+            assessLabor: {
+                name: "جائزة العمل",
+                description: "استبيان تفاعلي يقيس أهلية منشأتك للترشح لجائزة العمل (وزارة الموارد البشرية والتنمية الاجتماعية) وجاهزيتها في المسارات الخمسة: التوطين، بيئة العمل، السلامة والصحة المهنية، المهارات والتدريب، والرئيس التنفيذي. يعطيك فوراً نسبة الجاهزية لكل مسار وأنسب مسار للترشح، وتصلنا نسخة من النتيجة لنتابع معك. الأوزان داخل كل مسار مستندة إلى المعايير المعلنة في موقع الجائزة، والعبارات وطريقة التجميع إرشادية من إعداد نسق."
+            },
             assessCharity: {
                 name: "التقييم للمنظمات الخيرية",
                 description: "مؤشر الحوكمة للمنظمات غير الربحية: استبيان من ثلاثة محاور (السلامة المالية، الامتثال والالتزام، الشفافية والإفصاح) يقيس التزام جمعيتك بمعايير الحوكمة، ويعطيك فوراً نسبة الامتثال ومستوى الجاهزية، وتصلنا نسخة من النتيجة لنتابع معك."
@@ -2797,6 +2811,92 @@
                 { key: "strong", name: "مرشّح قوي", min: 70, color: "#C9A227", note: "منظومة ناضجة تدعم ترشحاً تنافسياً لجائزة التميز." },
                 { key: "champion", name: "جاهز للتكريم", min: 85, color: "#3FA0C9", note: "مستوى ريادي يؤهل للتكريم والمنافسة على المراكز الأولى." }
             ]
+        };
+
+        // ===== جائزة العمل: أهلية + خمسة مسارات. الأوزان داخل كل مسار مستندة إلى المعايير المعلنة في
+        // laboraward.sa/faq (التوطين 70/30، بيئة العمل 50/50، السلامة 80/30، التدريب 100 + 20 إضافية، الرئيس التنفيذي 60/40).
+        // العبارات وتجميع المسارات في نتيجة واحدة إرشادية من نسق. كل مسار = 100 نقطة، ويمكن استبعاد المسار الذي لن تترشح له. =====
+        const laborAwardAssessment = {
+            scale: [
+                { v: 1, label: "غير متحقق", factor: 0 },
+                { v: 2, label: "متحقق جزئياً", factor: 0.33 },
+                { v: 3, label: "متحقق ويحتاج توثيقاً", factor: 0.67 },
+                { v: 4, label: "متحقق وموثّق بالكامل", factor: 1 },
+                { v: 9, label: "لا ينطبق", factor: 0, na: true }
+            ],
+            criteria: [
+                { id: "elig", name: "شروط الأهلية للترشح (لجميع المسارات)", questions: [
+                    { id: "elig-1", score: 20, text: "مضى على تأسيس المنشأة ٣ سنوات على الأقل.", evidence: "السجل التجاري وتاريخ التأسيس." },
+                    { id: "elig-2", score: 20, text: "المنشأة ملتزمة بنظام العمل ولا توجد عليها مخالفات قائمة.", evidence: "سجل المخالفات في منصة قوى، شهادة الالتزام." },
+                    { id: "elig-3", score: 20, text: "المنشأة في النطاق الأخضر فما فوق.", evidence: "نطاق المنشأة الحالي في منصة قوى." },
+                    { id: "elig-4", score: 20, text: "لا يقل عدد موظفي المنشأة عن ٥٠ موظفاً.", evidence: "بيانات الموظفين في منصة قوى والتأمينات الاجتماعية." },
+                    { id: "elig-5", score: 20, text: "تستطيع المنشأة تحقيق مشاركة ٢٠٪ من موظفيها على الأقل في استبيان الرضا العام.", evidence: "خطة تواصل داخلي لحث الموظفين على المشاركة، نتائج استبيانات سابقة." }
+                ]},
+                { id: "saud", name: "مسار التوطين", skippable: true, questions: [
+                    { id: "saud-1", score: 40, text: "نسبة توظيف السعوديين في المنشأة أعلى بوضوح من المطلوب في نطاقها.", evidence: "يقابل معيار نسبة توظيف السعوديين (٧٠٪). تقارير نطاقات ونسب التوطين." },
+                    { id: "saud-2", score: 30, text: "نسبة التوطين مستقرة أو متزايدة خلال السنوات الأخيرة، ويشغل السعوديون وظائف قيادية وتخصصية لا الوظائف الدنيا فقط.", evidence: "يقابل معيار نسبة توظيف السعوديين (٧٠٪). توزيع السعوديين على المستويات الوظيفية لآخر ٣ سنوات." },
+                    { id: "saud-3", score: 30, text: "الموظفون السعوديون راضون عن وظائفهم (الراتب، المسار المهني، الاستقرار) وتقيس المنشأة ذلك دورياً.", evidence: "يقابل معيار جودة التوطين (٣٠٪) المبني على استبيان المسار. نتائج استبيانات الرضا، معدل الاستبقاء." }
+                ]},
+                { id: "env", name: "مسار بيئة العمل", skippable: true, questions: [
+                    { id: "env-1", score: 25, text: "بيئة العمل مرضية للموظفين: سياسات واضحة، عدالة، مرونة، وقنوات تواصل وشكاوى فعّالة.", evidence: "يقابل معيار بيئة العمل (٥٠٪) في جائزة بيئة العمل المتميزة. لائحة تنظيم العمل، نتائج استبيانات الرضا." },
+                    { id: "env-2", score: 25, text: "مقر العمل جاهز للزيارة الميدانية: مرافق مناسبة، نظافة، أماكن راحة، وسياسات موثّقة ومعلنة.", evidence: "يقابل معيار الزيارات الميدانية (٥٠٪). صور المرافق، قوائم فحص داخلية." },
+                    { id: "env-3", score: 15, allowNA: true, text: "بيئة العمل مهيّأة للأشخاص ذوي الإعاقة (تسهيلات، ترتيبات معقولة، توظيف فعلي).", evidence: "يقابل معيار المواءمة (٥٠٪) في جائزة بيئة العمل المواءمة. اختر «لا ينطبق» إذا لن تترشح لهذه الجائزة." },
+                    { id: "env-4", score: 15, allowNA: true, text: "المنشأة حاصلة على شهادة المواءمة أو في مرحلة متقدمة للحصول عليها.", evidence: "يقابل معيار الزيارات الميدانية مع شهادة المواءمة (٥٠٪)." },
+                    { id: "env-5", score: 20, allowNA: true, text: "سكن العمال مرخّص ومُفصح عنه في منصة السكن الجماعي ومطابق لمعايير السكن المثالي.", evidence: "يقابل جائزة السكن المثالي (٧٠٪ امتثال + ٣٠٪ زيارات). اختر «لا ينطبق» إذا لا يوجد سكن جماعي." }
+                ]},
+                { id: "osh", name: "مسار السلامة والصحة المهنية", skippable: true, questions: [
+                    { id: "osh-1", score: 40, text: "المنشأة حاصلة على شهادة الامتثال لمعايير السلامة والصحة المهنية أو جاهزة للحصول عليها.", evidence: "يقابل معيار الامتثال (٨٠٪) في جائزة التميز المؤسسي للسلامة. شهادة الامتثال." },
+                    { id: "osh-2", score: 25, text: "نظام سلامة مطبّق فعلياً: تقييم مخاطر، سجل حوادث، معدات وقاية، ولجنة أو مسؤول سلامة.", evidence: "سجلات تقييم المخاطر والحوادث، خطط الطوارئ، محاضر لجنة السلامة." },
+                    { id: "osh-3", score: 20, text: "وعي الموظفين بمعايير السلامة مرتفع، ويتلقون تدريباً وتوعية دورية.", evidence: "يقابل استبيان معايير السلامة في المسار. سجلات التدريب والتوعية." },
+                    { id: "osh-4", score: 15, allowNA: true, text: "المنشأة ضمن برنامج «رواد وشركاء» السلامة وتدعم برامج السلامة وفعالياتها.", evidence: "يقابل جائزة نخبة رواد وشركاء السلامة (متاحة لأعضاء البرنامج فقط). اختر «لا ينطبق» إذا لستم أعضاء." }
+                ]},
+                { id: "train", name: "مسار المهارات والتدريب", skippable: true, questions: [
+                    { id: "train-1", score: 30, text: "خطط التدريب السنوية معتمدة ومُفصح عنها في منصة قوى.", evidence: "يقابل معيار سياسة التدريب. خطط التدريب المرفوعة في قوى." },
+                    { id: "train-2", score: 25, text: "نسبة جيدة من الموظفين التحقت ببرامج تدريب خلال العام.", evidence: "يقابل نسبة المتدربين من إجمالي الموظفين. سجلات الحضور والشهادات." },
+                    { id: "train-3", score: 15, text: "الموظفون راضون عن فرص التدريب وأثرها على أدائهم.", evidence: "يقابل نتائج استبيان المسار. استبيانات تقييم التدريب." },
+                    { id: "train-4", score: 15, text: "تنفيذ سياسات التدريب موثّق بالشواهد (تقارير تنفيذ، تقييم أثر، ميزانية).", evidence: "يقابل النقاط الإضافية (٢٠٪) لتطبيق سياسات التدريب." },
+                    { id: "train-5", score: 15, allowNA: true, text: "تقدم المنشأة برامج تدريب للطلاب والخريجين وتوظّف نسبة منهم بعد التدريب.", evidence: "يقابل جائزة أفضل برنامج تدريبي للطلاب والخريجين. اختر «لا ينطبق» إذا لن تترشح لها." }
+                ]},
+                { id: "ceo", name: "مسار الرئيس التنفيذي", skippable: true, questions: [
+                    { id: "ceo-1", score: 0, text: "الرئيس التنفيذي في منصبه منذ ٣ سنوات على الأقل (شرط للمسار).", evidence: "قرار التعيين." },
+                    { id: "ceo-2", score: 25, text: "للرئيس التنفيذي مساهمة واضحة في رفع التوطين داخل المنشأة.", evidence: "يقابل معيار الكفاءات الوطنية (٦٠٪). مبادرات توطين بقيادته ونتائجها." },
+                    { id: "ceo-3", score: 20, text: "استبقت المنشأة قياداتها السعودية خلال آخر ٣ سنوات.", evidence: "يقابل معيار الكفاءات الوطنية. معدل دوران القيادات السعودية." },
+                    { id: "ceo-4", score: 15, text: "الموظفون راضون عن القيادة التنفيذية.", evidence: "يقابل نتائج استبيان المسار." },
+                    { id: "ceo-5", score: 20, text: "حققت المنشأة نمواً مستداماً في الأرباح خلال آخر ٣ سنوات.", evidence: "يقابل معيار الأداء العام (٤٠٪). القوائم المالية المدققة." },
+                    { id: "ceo-6", score: 20, text: "زادت المنشأة فرص العمل خلال آخر ٣ سنوات.", evidence: "يقابل معيار الأداء العام. تطور عدد الموظفين." }
+                ]}
+            ],
+            gates: [
+                { ids: ["elig-1", "elig-2", "elig-3", "elig-4", "elig-5"], blocking: true, msg: "⚠️ شرط أو أكثر من شروط الأهلية غير مستوفى. الشروط تنطبق على جميع المسارات، ويلزم استيفاؤها قبل الترشح." },
+                { ids: ["ceo-1"], track: "ceo", msg: "⚠️ شرط مسار الرئيس التنفيذي (٣ سنوات في المنصب) غير مستوفى، فلا يمكن الترشح لهذا المسار حالياً." }
+            ],
+            bestTrack: true,
+            readyText: "✅ منشأتك ضمن نطاق الجاهزية للترشح لجائزة العمل (٧٠٪+ إجمالاً، و٦٠٪+ في كل مسار مشمول).",
+            tiers: [
+                { key: "notReady", name: "غير جاهز حالياً", min: 0, color: "#B23A2E", note: "فجوات جوهرية تحتاج معالجة قبل التفكير بالترشح." },
+                { key: "developing", name: "قيد التأهيل", min: 40, color: "#B0703A", note: "أساس جيد، ويحتاج استكمال متطلبات وتوثيقاً أوسع قبل الترشح." },
+                { key: "eligible", name: "جاهز للترشح", min: 60, color: "#2E6B8F", note: "جاهزية تسمح بالترشح بعد معالجة أبرز الفجوات." },
+                { key: "strong", name: "مرشّح قوي", min: 75, color: "#C9A227", note: "جاهزية مرتفعة تدعم ترشحاً تنافسياً." },
+                { key: "champion", name: "منافس على المراكز الأولى", min: 85, color: "#3FA0C9", note: "مستوى متقدم وموثّق يؤهل للمنافسة على المراكز الأولى." }
+            ],
+            weakHints: {
+                elig: "شروط الأهلية الأساسية غير مكتملة.",
+                saud: "نسبة التوطين أو جودته دون المستوى التنافسي.",
+                env: "بيئة العمل أو جاهزية المقر للزيارة الميدانية تحتاج تطويراً.",
+                osh: "منظومة السلامة والصحة المهنية أو شهادة الامتثال غير مكتملة.",
+                train: "خطط التدريب أو الإفصاح عنها في قوى أو توثيق تنفيذها غير مكتمل.",
+                ceo: "مؤشرات الكفاءات الوطنية أو الأداء العام للمنشأة دون المستوى التنافسي."
+            },
+            recoHints: {
+                elig: "معالجة المخالفات، والارتقاء إلى النطاق الأخضر، وإعداد خطة لرفع المشاركة في الاستبيان إلى ٢٠٪ على الأقل.",
+                saud: "خطة توطين للوظائف القيادية والتخصصية، وبرامج استبقاء، وقياس رضا الموظفين السعوديين دورياً.",
+                env: "تحديث سياسات بيئة العمل وقنوات التواصل، وتجهيز المقر للزيارة الميدانية، والسعي لشهادة المواءمة.",
+                osh: "استكمال متطلبات شهادة الامتثال، وتفعيل تقييم المخاطر وسجل الحوادث، وتكثيف التوعية.",
+                train: "اعتماد خطة تدريب سنوية والإفصاح عنها في قوى، ورفع نسبة المتدربين، وتوثيق التنفيذ والأثر.",
+                ceo: "توثيق مبادرات التوطين بقيادة الرئيس التنفيذي، وخطط استبقاء القيادات، ومؤشرات النمو والتوظيف."
+            },
+            readyOverall: 70,
+            readyPerCriterion: 60
         };
 
         // ===== NSAQ Methodology Journey (٥ مراحل) =====
@@ -3280,6 +3380,9 @@
             } else if (key === 'assessAward') {
                 renderAssessmentWizard('assessAward');
                 openModalById('assessAwardModal');
+            } else if (key === 'assessLabor') {
+                renderAssessmentWizard('assessLabor');
+                openModalById('assessLaborModal');
             } else if (key === 'drucker') {
                 resetWizard('druckerModal', 6, 'druckerProgress');
                 openModalById('druckerModal');
@@ -3455,7 +3558,8 @@
         const ASSESSMENTS = {
             assessInstitutional: { data: institutionalAssessment, title: 'التقييم المؤسسي', questionPrefix: 'استفتاء ذاتي — اختر أقرب وصف لواقع منشأتك' },
             assessCharity: { data: charityAssessment, title: 'مؤشر الحوكمة للمنظمات غير الربحية', questionPrefix: 'استفتاء ذاتي — اختر أقرب وصف لواقع جمعيتك' },
-            assessAward: { data: excellenceAwardAssessment, title: 'جائزة التميز المؤسسي', questionPrefix: 'استفتاء ذاتي — قيّم جاهزية منشأتك للترشح لجائزة تكريم المنشآت المتميزة' }
+            assessAward: { data: excellenceAwardAssessment, title: 'جائزة التميز المؤسسي', questionPrefix: 'استفتاء ذاتي — قيّم جاهزية منشأتك للترشح لجائزة تكريم المنشآت المتميزة' },
+            assessLabor: { data: laborAwardAssessment, title: 'الجاهزية لجائزة العمل', questionPrefix: 'استفتاء ذاتي — قيّم أهلية منشأتك وجاهزيتها لمسارات جائزة العمل' }
         };
 
         const lastAssessmentResults = {};
@@ -3484,12 +3588,15 @@
                 if (critIdx === 0) html += aiScopeAssistBox(namespace);
                 html += aiTipBox('عند تقييم محور "' + crit.name + '"، استند إلى أدلة موثّقة (سياسات معتمدة، محاضر اجتماعات، تقارير أداء فعلية) لا إلى الانطباع الشخصي، وراجع الإجابة مع أكثر من مسؤول معني قبل الاعتماد — هذا يرفع دقة النتيجة والتوصيات النهائية.');
                 html += '<div class="axis-block"><h4>' + crit.name + '</h4>';
+                if (crit.skippable) html += '<label style="display:flex; gap:0.5rem; align-items:center; font-size:0.85rem; margin-bottom:0.75rem; cursor:pointer;"><input type="checkbox" id="' + namespace + '_skip_' + crit.id + '"> لن نترشح لهذا المسار (يُستبعد من النتيجة)</label>';
                 crit.questions.forEach(function (q) {
                     const name = namespace + '_' + q.id;
+                    const qCols = data.scale.filter(function (o) { return !o.na || q.allowNA; }).length;
                     html += '<div class="likert-q"><p>' + q.text + '</p>';
                     if (q.evidence) html += '<p style="font-size:0.75rem; color:var(--text-light); margin-top:-0.35rem; margin-bottom:0.5rem;">أمثلة شواهد: ' + q.evidence + '</p>';
-                    html += '<div class="likert-scale" style="grid-template-columns: repeat(' + cols + ', 1fr);">';
+                    html += '<div class="likert-scale" style="grid-template-columns: repeat(' + qCols + ', 1fr);">';
                     data.scale.forEach(function (opt) {
+                        if (opt.na && !q.allowNA) return;
                         const id = name + '_' + opt.v;
                         html += '<div class="likert-option"><input type="radio" name="' + name + '" id="' + id + '" value="' + opt.v + '" ' + (opt.v === 1 ? 'checked' : '') + '><label for="' + id + '">' + opt.label + '</label></div>';
                     });
@@ -3528,21 +3635,41 @@
             const perCriterion = [];
             let gTotal = 0, gEarned = 0;
 
+            const answers = {};
             data.criteria.forEach(function (crit) {
                 let total = 0, earned = 0;
+                const skipEl = crit.skippable ? document.getElementById(namespace + '_skip_' + crit.id) : null;
+                const skipped = !!(skipEl && skipEl.checked);
                 crit.questions.forEach(function (q) {
-                    total += q.score;
                     const checked = document.querySelector('input[name="' + namespace + '_' + q.id + '"]:checked');
                     const v = checked ? parseInt(checked.value, 10) : 1;
+                    answers[q.id] = skipped ? null : v;
+                    if (skipped) return;
+                    const opt = data.scale.find(function (x) { return x.v === v; });
+                    if (opt && opt.na) return;
+                    total += q.score;
                     earned += assessmentFactorOf(v, data.scale) * q.score;
                 });
                 const pct = total > 0 ? Math.round((earned / total) * 100) : 0;
-                perCriterion.push({ criterion: crit, total: total, earned: earned, pct: pct });
+                perCriterion.push({ criterion: crit, total: total, earned: earned, pct: pct, skipped: skipped || total === 0 });
                 gTotal += total; gEarned += earned;
             });
+            const included = perCriterion.filter(function (i) { return !i.skipped; });
+            let blocked = false;
+            const failedTracks = {};
+            const gateMsgs = [];
+            (data.gates || []).forEach(function (g) {
+                const failed = g.ids.some(function (id) { return answers[id] !== null && answers[id] !== undefined && answers[id] <= 2; });
+                if (!failed) return;
+                if (g.blocking) blocked = true;
+                if (g.track) failedTracks[g.track] = true;
+                gateMsgs.push(g.msg);
+            });
+            perCriterion.forEach(function (i) { if (failedTracks[i.criterion.id]) i.ineligible = true; });
 
             const overall = gTotal > 0 ? Math.round((gEarned / gTotal) * 100) : 0;
-            const tier = assessmentTierFor(overall, data.tiers);
+            let tier = assessmentTierFor(overall, data.tiers);
+            if (blocked) tier = { key: data.tiers[0].key, name: data.tiers[0].name + ' (شروط الأهلية غير مستوفاة)', min: 0, color: data.tiers[0].color, note: 'يلزم استيفاء شروط الأهلية أولاً قبل الترشح لأي مسار، مهما كانت نسبة الجاهزية في المسارات.' };
 
             lastAssessmentResults[namespace] = { perCriterion: perCriterion, overall: overall, tier: tier };
 
@@ -3550,19 +3677,30 @@
                 '<p style="margin-bottom:1rem; color:var(--text-light);">' + tier.note + '</p>';
 
             perCriterion.forEach(function (item) {
-                html += '<div class="result-axis"><div class="result-axis-label"><span>' + item.criterion.name + '</span><span>' + item.pct + '%</span></div>' +
+                if (item.skipped) {
+                    html += '<div class="result-axis"><div class="result-axis-label"><span>' + item.criterion.name + '</span><span>غير مشمول</span></div></div>';
+                    return;
+                }
+                html += '<div class="result-axis"><div class="result-axis-label"><span>' + item.criterion.name + (item.ineligible ? ' — شرط المسار غير مستوفى' : '') + '</span><span>' + item.pct + '%</span></div>' +
                     '<div class="result-axis-bar"><div class="result-axis-fill" style="width:' + item.pct + '%;"></div></div></div>';
             });
 
+            gateMsgs.forEach(function (m) { html += '<div class="result-risk">' + m + '</div>'; });
+
+            if (data.bestTrack && !blocked) {
+                const tracks = included.filter(function (i) { return i.criterion.skippable && !failedTracks[i.criterion.id]; }).sort(function (a, b) { return b.pct - a.pct; });
+                if (tracks.length) html += '<div class="result-risk medium">🎯 أنسب مسار للترشح حالياً: <strong>' + tracks[0].criterion.name + '</strong> (' + tracks[0].pct + '%).</div>';
+            }
+
             if (data.readyOverall) {
-                const allAboveStd = perCriterion.every(function (i) { return i.pct >= data.readyPerCriterion; });
-                if (overall >= data.readyOverall && allAboveStd) {
-                    html += '<div class="result-risk medium" style="border-color: var(--secondary-gold); background:#fdf7e9;">✅ منظومتك ضمن نطاق الجاهزية لزيارة الحوكمة (' + data.readyOverall + '%+ إجمالاً، و' + data.readyPerCriterion + '%+ في كل محور).</div>';
+                const allAboveStd = included.every(function (i) { return i.pct >= data.readyPerCriterion; });
+                if (overall >= data.readyOverall && allAboveStd && !blocked) {
+                    html += '<div class="result-risk medium" style="border-color: var(--secondary-gold); background:#fdf7e9;">' + (data.readyText || ('✅ منظومتك ضمن نطاق الجاهزية لزيارة الحوكمة (' + data.readyOverall + '%+ إجمالاً، و' + data.readyPerCriterion + '%+ في كل محور).')) + '</div>';
                 }
             }
 
             html += '<h4 style="margin-top:1.25rem; margin-bottom:0.75rem; font-family:\'Cairo\',sans-serif; color:var(--primary-navy);">أبرز نقاط الانتباه</h4>';
-            const weak = perCriterion.filter(function (i) { return i.pct < 65; }).sort(function (a, b) { return a.pct - b.pct; });
+            const weak = included.filter(function (i) { return i.pct < 65; }).sort(function (a, b) { return a.pct - b.pct; });
             if (weak.length === 0) {
                 html += '<div class="result-risk medium">لا توجد محاور بمستوى قصور ملحوظ حالياً — استمر في تعزيز الأداء عبر المراجعة الدورية.</div>';
             } else {
@@ -3585,7 +3723,7 @@
             let text = 'نتيجة "' + title + '" من موقع نسق للأعمال:\n' +
                 'المستوى: ' + result.tier.name + ' — النسبة الإجمالية: ' + result.overall + '%\n\n';
             result.perCriterion.forEach(function (item) {
-                text += '- ' + item.criterion.name + ': ' + item.pct + '%\n';
+                text += '- ' + item.criterion.name + ': ' + (item.skipped ? 'غير مشمول' : item.pct + '%') + '\n';
             });
             const user = JSON.parse(localStorage.getItem('nsaq_user') || '{}');
             if (user.fullName) text += '\nمقدّم الطلب: ' + user.fullName + (user.organization ? ' - ' + user.organization : '');
@@ -3599,7 +3737,7 @@
             const title = ASSESSMENTS[namespace].title;
             const sections = [
                 { heading: 'النتيجة العامة', rows: [['المستوى', result.tier.name], ['النسبة الإجمالية', result.overall + '%'], ['ملاحظة', result.tier.note || '']] },
-                { heading: 'تفصيل المحاور', rows: result.perCriterion.map(function (i) { return [i.criterion.name, i.pct + '%']; }) }
+                { heading: 'تفصيل المحاور', rows: result.perCriterion.map(function (i) { return [i.criterion.name, i.skipped ? 'غير مشمول' : i.pct + '%']; }) }
             ];
             return { title: title, sections: sections };
         }
@@ -3818,6 +3956,7 @@
             assessInstitutional: function () { return buildAssessmentSections('assessInstitutional'); },
             assessCharity: function () { return buildAssessmentSections('assessCharity'); },
             assessAward: function () { return buildAssessmentSections('assessAward'); },
+            assessLabor: function () { return buildAssessmentSections('assessLabor'); },
             feasibility: function () { return buildStrategySections('feasibility'); },
             operatingModel: function () { return buildStrategySections('operatingModel'); },
             drucker: function () { return buildDruckerSections(); },
