@@ -1,3 +1,5 @@
+import { isAdminRequest } from './_auth.js';
+
 function extractJsonObject(text) {
   if (!text) return null;
   try {
@@ -14,7 +16,7 @@ function extractJsonObject(text) {
   return null;
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'استخدم POST لإرسال طلب اقتراح.' });
     return;
@@ -34,8 +36,9 @@ module.exports = async (req, res) => {
     return;
   }
 
-  if (process.env.SITE_SHARED_SECRET && body.siteToken !== process.env.SITE_SHARED_SECRET) {
-    res.status(403).json({ error: 'طلب غير مصرح به.' });
+  // أدوات الذكاء الاصطناعي متاحة لفريق نسق فقط بعد دخول الإدارة (حتى لا يستهلك أحد رصيد Claude)
+  if (!isAdminRequest(req)) {
+    res.status(401).json({ error: 'انتهت جلسة الإدارة، سجّل الدخول من جديد.' });
     return;
   }
 
@@ -103,4 +106,21 @@ module.exports = async (req, res) => {
 
   const data = await anthropicRes.json();
   const rawText = (data.content && data.content[0] && data.content[0].text) || '';
-  const
+  const parsed = extractJsonObject(rawText);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    res.status(502).json({ error: 'تعذّر قراءة اقتراحات الذكاء الاصطناعي، أعد المحاولة.' });
+    return;
+  }
+
+  // نعيد فقط الحقول المطلوبة فعلاً، كنصوص قصيرة آمنة
+  const allowed = new Set(safeFields.map(function (f) { return f.id; }));
+  const suggestions = {};
+  Object.keys(parsed).forEach(function (k) {
+    if (!allowed.has(k)) return;
+    const v = parsed[k];
+    if (v === null || v === undefined) return;
+    suggestions[k] = typeof v === 'number' ? v : String(v).slice(0, 2000);
+  });
+
+  res.status(200).json({ suggestions: suggestions });
+}

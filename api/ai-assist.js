@@ -1,7 +1,9 @@
+import { isAdminRequest } from './_auth.js';
+
 // ============================================================
-// Vercel Serverless Function — وسيط آمن بين موقع نسق للأعمال وواجهة Anthropic (Claude) API
+// Vercel Serverless Function (ES Module) — وسيط آمن بين موقع نسق للأعمال وواجهة Anthropic (Claude) API
 // ============================================================
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
 if (req.method !== 'POST') {
     res.status(405).json({ error: 'استخدم POST لإرسال طلب تحليل.' });
     return;
@@ -21,8 +23,9 @@ if (req.method !== 'POST') {
     return;
   }
 
-  if (process.env.SITE_SHARED_SECRET && body.siteToken !== process.env.SITE_SHARED_SECRET) {
-    res.status(403).json({ error: 'طلب غير مصرح به.' });
+  // أدوات الذكاء الاصطناعي متاحة لفريق نسق فقط بعد دخول الإدارة (حتى لا يستهلك أحد رصيد Claude)
+  if (!isAdminRequest(req)) {
+    res.status(401).json({ error: 'انتهت جلسة الإدارة، سجّل الدخول من جديد.' });
     return;
   }
 

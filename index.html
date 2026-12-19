@@ -4136,7 +4136,7 @@
         }
 
         // actionRowHTML: نفس أزرار التصدير (Excel/Word/PDF) + زر رابع "تحليل ذكاء اصطناعي" يستدعي دالة Cloudflare الآمنة
-        // (انظر /functions/api/ai-assist.js) — aiToolKey يجب أن يطابق أحد مفاتيح AI_ANALYSIS_SOURCES أدناه.
+        // (انظر /api/ai-assist.js) — aiToolKey يجب أن يطابق أحد مفاتيح AI_ANALYSIS_SOURCES أدناه.
         function actionRowHTML(exportFnName, arg, aiToolKey) {
             var a = arg !== undefined ? ("'" + arg + "'") : '';
             var boxId = aiToolKey + 'AIBox';
@@ -4149,14 +4149,21 @@
         }
 
         // ============================================================
-        // ===== الذكاء الاصطناعي الحقيقي (Claude عبر دالة Cloudflare آمنة) =====
+        // ===== الذكاء الاصطناعي الحقيقي (Claude عبر دالة Vercel آمنة) =====
         // لا يوجد أي مفتاح API داخل هذا الملف — الطلب يذهب لدالة خادم صغيرة على نفس نطاق الموقع
-        // (Cloudflare Pages Function في functions/api/ai-assist.js) وهي فقط من تحمل المفتاح السري.
+        // (دالة Vercel في api/ai-assist.js) وهي فقط من تحمل المفتاح السري.
         // ============================================================
-        // رمز مشاركة بسيط (ليس تشفيراً حقيقياً) يُرسل مع كل طلب ليطابقه نفس القيمة المخزّنة في متغير
-        // Cloudflare البيئي SITE_SHARED_SECRET — طبقة حماية إضافية بسيطة فقط، غيّرها من هنا ومن إعدادات
-        // Cloudflare معاً إذا رغبت (راجع تعليمات الإعداد التي أرسلها فريق نسق).
-        const AI_SITE_TOKEN = "nsaq-2026-ai-tools";
+        // الطلبات تُرسل مع رمز جلسة الإدارة، والخادم يرفض أي طلب بدونه (api/_auth.js).
+        function aiHeaders() {
+            const h = { 'Content-Type': 'application/json' };
+            const t = getAdminToken();
+            if (t) h.Authorization = 'Bearer ' + t;
+            return h;
+        }
+        function aiErrorText(err, fallback) {
+            const msg = (err && err.message) ? String(err.message).replace(/</g, '&lt;') : '';
+            return msg ? msg : fallback;
+        }
 
         const AI_ANALYSIS_SOURCES = {
             assessInstitutional: function () { return buildAssessmentSections('assessInstitutional'); },
@@ -4192,8 +4199,8 @@
             box.innerHTML = '<div class="ai-analysis-box"><span class="ai-tip-icon">🤖</span><div>جارٍ إعداد تحليل مخصص عبر الذكاء الاصطناعي (Claude)… قد يستغرق ذلك بضع ثوانٍ.</div></div>';
             fetch('/api/ai-assist', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: data.title, sections: data.sections, siteToken: AI_SITE_TOKEN })
+                headers: aiHeaders(),
+                body: JSON.stringify({ title: data.title, sections: data.sections })
             }).then(function (r) {
                 if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || ('HTTP ' + r.status)); });
                 return r.json();
@@ -4202,14 +4209,14 @@
                 box.innerHTML = '<div class="ai-analysis-box"><span class="ai-tip-icon">🤖</span><div><strong>تحليل الذكاء الاصطناعي (Claude):</strong><div class="ai-analysis-text">' + text + '</div></div></div>';
             }).catch(function (err) {
                 console.error('تعذر الحصول على تحليل الذكاء الاصطناعي:', err);
-                box.innerHTML = '<div class="ai-analysis-box error"><span class="ai-tip-icon">⚠️</span><div>تعذّر الحصول على التحليل الذكي حالياً. تأكد من إتمام إعداد مفتاح Anthropic API ضمن إعدادات Cloudflare Pages (راجع تعليمات الإعداد)، ثم أعد المحاولة. إن استمرت المشكلة تواصل مع فريق نسق التقني.</div></div>';
+                box.innerHTML = '<div class="ai-analysis-box error"><span class="ai-tip-icon">⚠️</span><div>تعذّر الحصول على التحليل الذكي حالياً: ' + aiErrorText(err, 'تحقق من الاتصال ثم أعد المحاولة.') + '</div></div>';
             });
         }
 
         // ============================================================
         // ===== اقتراح الذكاء الاصطناعي لتعبئة معطيات الأداة =====
         // ("صف نطاق العمل" ← اقتراح Claude لكل معطى ← تعديل حر من المستخدم ← إنشاء التقرير كالمعتاد)
-        // مبني فوق نفس دالة Cloudflare الآمنة الموجودة (مسار مختلف: /api/ai-suggest-fields) —
+        // مبني فوق نفس دالة Vercel الآمنة (مسار مختلف: /api/ai-suggest-fields) —
         // لا يستبدل الإدخال اليدوي إطلاقاً، فقط يقترح قيماً مبدئية في نفس الحقول القابلة للتعديل الكامل.
         // ============================================================
         function strategyFieldSchema(key) {
@@ -4377,8 +4384,8 @@
             statusEl.innerHTML = '<div class="ai-analysis-box"><span class="ai-tip-icon">🤖</span><div>جارٍ إعداد اقتراحات مخصصة عبر الذكاء الاصطناعي (Claude)… قد يستغرق ذلك بضع ثوانٍ.</div></div>';
             fetch('/api/ai-suggest-fields', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ toolKey: toolKey, scopeText: scopeText, fields: schema.promptFields, siteToken: AI_SITE_TOKEN })
+                headers: aiHeaders(),
+                body: JSON.stringify({ toolKey: toolKey, scopeText: scopeText, fields: schema.promptFields })
             }).then(function (r) {
                 if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || ('HTTP ' + r.status)); });
                 return r.json();
@@ -4388,7 +4395,7 @@
                 statusEl.innerHTML = '<div class="ai-analysis-box"><span class="ai-tip-icon">✅</span><div>تم تعبئة الحقول باقتراحات مبدئية من الذكاء الاصطناعي — راجعها وعدّلها كما تشاء قبل إنشاء التقرير أو إظهار النتيجة.</div></div>';
             }).catch(function (err) {
                 console.error('تعذر الحصول على اقتراحات الذكاء الاصطناعي:', err);
-                statusEl.innerHTML = '<div class="ai-analysis-box error"><span class="ai-tip-icon">⚠️</span><div>تعذّر الحصول على اقتراحات حالياً. تأكد من إعداد مفتاح Anthropic API في Cloudflare، ثم أعد المحاولة، أو أكمل التعبئة يدوياً.</div></div>';
+                statusEl.innerHTML = '<div class="ai-analysis-box error"><span class="ai-tip-icon">⚠️</span><div>تعذّر الحصول على اقتراحات حالياً: ' + aiErrorText(err, 'أعد المحاولة') + ' — أو أكمل التعبئة يدوياً.</div></div>';
             });
         }
 

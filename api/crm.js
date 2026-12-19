@@ -11,12 +11,11 @@
 //   KV_REST_API_URL / KV_REST_API_TOKEN  تُضاف تلقائياً عند ربط قاعدة Redis بالمشروع
 //   (أو UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN)
 // ============================================================
-import crypto from 'node:crypto';
+import { SESSION_HOURS, safeEqual, makeToken, validToken, bearer } from './_auth.js';
 import { PRICING_FACTORS, DEFAULT_PACKAGES } from './_pricing.js';
 
 const DATA_KEY = 'nsaq:crm:data';
 const PACKAGES_KEY = 'nsaq:pricing:packages';
-const SESSION_HOURS = 12;
 
 function getStore() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -33,32 +32,6 @@ async function redis(store, command) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok || data.error) throw new Error(data.error || ('Redis HTTP ' + r.status));
   return data.result;
-}
-
-function secret() {
-  return process.env.CRM_SESSION_SECRET || ('nsaq-crm:' + process.env.CRM_ADMIN_PASSWORD);
-}
-
-function sign(payload) {
-  return crypto.createHmac('sha256', secret()).update(payload).digest('hex');
-}
-
-function makeToken() {
-  const exp = String(Date.now() + SESSION_HOURS * 3600 * 1000);
-  return exp + '.' + sign(exp);
-}
-
-function safeEqual(a, b) {
-  const ba = Buffer.from(String(a));
-  const bb = Buffer.from(String(b));
-  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
-}
-
-function validToken(token) {
-  if (!token || typeof token !== 'string') return false;
-  const [exp, sig] = token.split('.');
-  if (!exp || !sig || Number(exp) < Date.now()) return false;
-  return safeEqual(sig, sign(exp));
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -95,8 +68,7 @@ export default async function handler(req, res) {
   }
 
   // ---- كل ما بعد هذا يتطلب جلسة صالحة ----
-  const auth = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!validToken(auth)) {
+  if (!validToken(bearer(req))) {
     res.status(401).json({ error: 'انتهت الجلسة، سجّل الدخول من جديد.' });
     return;
   }
