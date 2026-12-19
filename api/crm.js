@@ -1,5 +1,5 @@
 // ============================================================
-// Vercel Serverless Function — واجهة نظام علاقة العملاء (CRM) لنسق للأعمال
+// Vercel Serverless Function — دخول الإدارة + نظام العملاء (CRM) + بيانات التسعير لنسق للأعمال
 // ------------------------------------------------------------
 // - الدخول يُتحقق منه على الخادم فقط (كلمة المرور لا تظهر في كود الموقع).
 // - البيانات تُحفظ في قاعدة Redis مربوطة بمشروع Vercel نفسه
@@ -12,8 +12,10 @@
 //   (أو UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN)
 // ============================================================
 import crypto from 'node:crypto';
+import { PRICING_FACTORS, DEFAULT_PACKAGES } from './_pricing.js';
 
 const DATA_KEY = 'nsaq:crm:data';
+const PACKAGES_KEY = 'nsaq:pricing:packages';
 const SESSION_HOURS = 12;
 
 function getStore() {
@@ -99,7 +101,27 @@ export default async function handler(req, res) {
     return;
   }
 
+  // ---- التحقق من صلاحية الجلسة فقط ----
+  if (body.action === 'verify') {
+    res.status(200).json({ ok: true });
+    return;
+  }
+
   const store = getStore();
+
+  // ---- بيانات التسعير (لوحة الإدارة وحاسبة عرض السعر) ----
+  if (body.action === 'pricing') {
+    let packages = DEFAULT_PACKAGES;
+    if (store) {
+      try {
+        const raw = await redis(store, ['GET', PACKAGES_KEY]);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) packages = p; }
+      } catch (e) { /* نستخدم الافتراضي */ }
+    }
+    res.status(200).json({ factors: PRICING_FACTORS, packages: packages });
+    return;
+  }
+
   if (!store) {
     res.status(500).json({ error: 'لم تُربط قاعدة البيانات بعد. من Vercel: Storage ← Upstash Redis ← اربطها بمشروع nsaq-site.' });
     return;
@@ -137,6 +159,18 @@ export default async function handler(req, res) {
       const day = new Date().toISOString().slice(0, 10);
       await redis(store, ['SET', DATA_KEY + ':backup:' + day, json, 'EX', String(90 * 86400)]);
       res.status(200).json({ updatedAt: toSave.updatedAt });
+      return;
+    }
+
+    if (body.action === 'savePackages') {
+      if (!Array.isArray(body.packages) || !body.packages.length) {
+        res.status(400).json({ error: 'قائمة الباقات غير صالحة.' });
+        return;
+      }
+      const json = JSON.stringify(body.packages);
+      if (json.length > 200000) { res.status(413).json({ error: 'حجم البيانات كبير جداً.' }); return; }
+      await redis(store, ['SET', PACKAGES_KEY, json]);
+      res.status(200).json({ ok: true });
       return;
     }
 

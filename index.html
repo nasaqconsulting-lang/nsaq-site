@@ -3117,7 +3117,7 @@
             { tag: "دراسة", title: "الجاهزية الرقمية في المنشآت الصغيرة والمتوسطة", body: "أبرز فجوات التحول الرقمي التي تواجهها المنشآت السعودية الصغيرة والمتوسطة وسبل معالجتها." }
         ];
 
-        // ===== Pricing Matrix (من ملف nsaq pricing matrix.xlsx) =====
+        // ===== Pricing Matrix — المعاملات والأسعار تُحمَّل من الخادم بعد دخول الإدارة فقط (api/_pricing.js) =====
         const pricingMatrix = {
             segmentNames: {
                 micro: "متناهية الصغر",
@@ -3125,9 +3125,9 @@
                 medium: "متوسطة",
                 large: "كبيرة / مجموعة عائلية"
             },
-            branchIncrement: 0.10,
-            urgencyIncrement: 0.25,
-            commitmentDiscount: 0.125
+            branchIncrement: 0,
+            urgencyIncrement: 0,
+            commitmentDiscount: 0
         };
         const SEGMENT_KEYS = ['micro', 'small', 'medium', 'large'];
 
@@ -3144,52 +3144,16 @@
 
         function packageItemKey(phaseIdx, itemIdx) { return 'p' + phaseIdx + '_i' + itemIdx; }
 
-        // الباقات الافتراضية — تُستخدم فقط إن لم توجد بيانات محفوظة مسبقاً في متصفح هذا الجهاز
-        const DEFAULT_PACKAGES = [
-            {
-                key: 'diagnostic', name: 'التشخيص المؤسسي',
-                prices: { micro: [8000, 15000], small: [15000, 28000], medium: [30000, 50000], large: [50000, 100000] },
-                items: { p0_i0: 'full', p0_i1: 'full', p0_i2: 'full', p0_i3: 'full', p1_i0: 'none', p1_i1: 'none', p1_i2: 'none', p1_i3: 'none', p1_i4: 'none', p2_i0: 'none', p2_i1: 'none', p2_i2: 'none', p2_i3: 'none', p2_i4: 'none', p3_i0: 'none', p3_i1: 'none', p3_i2: 'none', p3_i3: 'none', p4_i0: 'none', p4_i1: 'none', p4_i2: 'none', p4_i3: 'none' },
-                quant: { q0: '٢–٣ أسابيع', q1: '١', q2: '—', q3: '—', q4: '١', q5: '—' }
-            },
-            {
-                key: 'foundation', name: 'الباقة التأسيسية',
-                prices: { micro: [25000, 40000], small: [45000, 75000], medium: null, large: null },
-                items: { p0_i0: 'full', p0_i1: 'full', p0_i2: 'partial', p0_i3: 'full', p1_i0: 'partial', p1_i1: 'partial', p1_i2: 'none', p1_i3: 'none', p1_i4: 'none', p2_i0: 'partial', p2_i1: 'none', p2_i2: 'none', p2_i3: 'none', p2_i4: 'none', p3_i0: 'none', p3_i1: 'partial', p3_i2: 'none', p3_i3: 'none', p4_i0: 'none', p4_i1: 'none', p4_i2: 'none', p4_i3: 'none' },
-                quant: { q0: '٤–٦ أسابيع', q1: '٢–٣', q2: '١٠–١٥', q3: '—', q4: '٣', q5: 'شهر واحد' }
-            },
-            {
-                key: 'growth', name: 'باقة النمو المؤسسي',
-                prices: { micro: null, small: [80000, 130000], medium: [130000, 230000], large: [250000, 420000] },
-                items: { p0_i0: 'full', p0_i1: 'full', p0_i2: 'full', p0_i3: 'full', p1_i0: 'full', p1_i1: 'full', p1_i2: 'full', p1_i3: 'full', p1_i4: 'partial', p2_i0: 'full', p2_i1: 'full', p2_i2: 'full', p2_i3: 'partial', p2_i4: 'none', p3_i0: 'full', p3_i1: 'full', p3_i2: 'partial', p3_i3: 'partial', p4_i0: 'partial', p4_i1: 'none', p4_i2: 'none', p4_i3: 'none' },
-                quant: { q0: '١٠–١٢ أسبوعاً', q1: '٥–٧', q2: '٢٥–٤٠', q3: '١٥–٢٥', q4: '٦–٨', q5: '٣ أشهر' }
-            },
-            {
-                key: 'excellence', name: 'التميز المتكامل',
-                prices: { micro: null, small: null, medium: [230000, 400000], large: [420000, 850000] },
-                items: { p0_i0: 'full', p0_i1: 'full', p0_i2: 'full', p0_i3: 'full', p1_i0: 'full', p1_i1: 'full', p1_i2: 'full', p1_i3: 'full', p1_i4: 'full', p2_i0: 'full', p2_i1: 'full', p2_i2: 'full', p2_i3: 'full', p2_i4: 'full', p3_i0: 'full', p3_i1: 'full', p3_i2: 'full', p3_i3: 'full', p4_i0: 'full', p4_i1: 'full', p4_i2: 'full', p4_i3: 'partial' },
-                quant: { q0: '٦–١٢ شهراً', q1: '١٠+', q2: '٤٠+', q3: '٣٠+', q4: '١٢+', q5: '٦–١٢ شهراً' }
-            },
-            {
-                key: 'retainer', name: 'الدعم الشهري (Retainer)',
-                prices: { micro: [4000, 7000], small: [7000, 12000], medium: [12000, 22000], large: [22000, 50000] },
-                items: { p0_i0: 'none', p0_i1: 'none', p0_i2: 'none', p0_i3: 'none', p1_i0: 'none', p1_i1: 'none', p1_i2: 'none', p1_i3: 'none', p1_i4: 'none', p2_i0: 'none', p2_i1: 'none', p2_i2: 'none', p2_i3: 'none', p2_i4: 'none', p3_i0: 'full', p3_i1: 'partial', p3_i2: 'none', p3_i3: 'full', p4_i0: 'full', p4_i1: 'full', p4_i2: 'none', p4_i3: 'full' },
-                quant: { q0: 'شهرياً متجدد', q1: '١ شهرياً', q2: 'متابعة القائم', q3: 'تحديث دوري', q4: '١ شهرياً', q5: 'مستمر' }
-            }
-        ];
-
+        // الباقات وأسعارها محفوظة على الخادم، وتُحمَّل بعد دخول الإدارة فقط
+        let ADMIN_PACKAGES = [];
         function getPackages() {
-            const raw = localStorage.getItem('nsaq_packages');
-            if (raw) {
-                try {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length) return parsed;
-                } catch (e) { /* fall through to defaults */ }
-            }
-            return DEFAULT_PACKAGES;
+            return ADMIN_PACKAGES;
         }
         function savePackages(list) {
-            localStorage.setItem('nsaq_packages', JSON.stringify(list));
+            ADMIN_PACKAGES = list;
+            adminApi('savePackages', { packages: list }).catch(function (e) {
+                alert('تعذّر حفظ الباقات على الخادم: ' + e.message);
+            });
         }
         function getPackageByKey(key) {
             return getPackages().find(function (p) { return p.key === key; }) || null;
@@ -3540,25 +3504,34 @@
         function handleAdminToolLogin(event) {
             event.preventDefault();
             const val = document.getElementById('adminToolPasswordInput').value;
-            if (val === ADMIN_TOOLS_PASSWORD) {
-                localStorage.setItem('nsaq_admin_session', 'active');
+            if (location.protocol === 'file:') {
+                alert('دخول الإدارة يعمل بعد رفع الموقع على الاستضافة (nsaq-business.com) — لا يعمل من ملف محلي.');
+                return;
+            }
+            const btn = event.target.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            adminApi('login', { password: val }).then(function (res) {
+                try { sessionStorage.setItem(ADMIN_TOKEN_KEY, res.token); } catch (e) {}
+                adminDataLoaded = false;
                 closeModalById('adminToolLoginModal');
                 document.getElementById('adminToolLoginModal').querySelector('form').reset();
                 if (pendingToolAfterLogin) {
                     const key = pendingToolAfterLogin;
                     pendingToolAfterLogin = null;
-                    launchToolByKey(key);
+                    if (key === 'adminPanel') openAdminPanel();
+                    else launchToolByKey(key);
                 } else {
                     alert('تم دخول الإدارة بنجاح!');
                 }
-            } else {
-                alert('كلمة المرور غير صحيحة');
-            }
+            }).catch(function (e) {
+                alert(e.message || 'كلمة المرور غير صحيحة');
+            }).then(function () { if (btn) btn.disabled = false; });
         }
 
         function logoutAdminTools() {
-            localStorage.removeItem('nsaq_admin_session');
-            alert('تم تسجيل خروج الإدارة من الأدوات.');
+            clearAdminSession();
+            adminDataLoaded = false;
+            alert('تم تسجيل خروج الإدارة.');
         }
 
         function launchToolByKey(key) {
@@ -3633,11 +3606,49 @@
             document.getElementById(id).classList.remove('active');
         }
 
-        // كل الأدوات الاستشارية في الموقع باتت تتطلب تسجيل دخول الإدارة (فريق نسق) بدلاً من حساب العميل.
-        const ADMIN_TOOLS_PASSWORD = "nsaq@2026";
+        // ===== دخول الإدارة الموحّد (لوحة الإدارة + الأدوات + نظام العملاء) =====
+        // كلمة المرور يتحقق منها الخادم فقط (CRM_ADMIN_PASSWORD في إعدادات Vercel) ولا تُكتب في كود الصفحة.
+        // الجلسة رمز موقّع من الخادم يُحفظ في هذا التبويب فقط وينتهي بعد 12 ساعة.
+        const ADMIN_TOKEN_KEY = 'nsaq_crm_token';
+        try { localStorage.removeItem('nsaq_admin_session'); localStorage.removeItem('nsaq_packages'); } catch (e) {}
 
+        function getAdminToken() {
+            try { return sessionStorage.getItem(ADMIN_TOKEN_KEY); } catch (e) { return null; }
+        }
         function isAdminLoggedIn() {
-            return localStorage.getItem('nsaq_admin_session') === 'active';
+            return !!getAdminToken();
+        }
+        function clearAdminSession() {
+            try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) {}
+            ADMIN_PACKAGES = [];
+            adminDataLoaded = false;
+            pricingMatrix.branchIncrement = pricingMatrix.urgencyIncrement = pricingMatrix.commitmentDiscount = 0;
+        }
+        function adminApi(action, payload) {
+            const headers = { 'Content-Type': 'application/json' };
+            const t = getAdminToken();
+            if (t) headers.Authorization = 'Bearer ' + t;
+            return fetch('/api/crm', { method: 'POST', headers: headers, body: JSON.stringify(Object.assign({ action: action }, payload || {})) })
+                .then(function (r) {
+                    return r.json().catch(function () { return {}; }).then(function (d) {
+                        if (r.status === 401 && action !== 'login') clearAdminSession();
+                        if (!r.ok) throw new Error(d.error || ('خطأ ' + r.status));
+                        return d;
+                    });
+                });
+        }
+        let adminDataLoaded = false;
+        function loadAdminData() {
+            if (adminDataLoaded) return Promise.resolve();
+            return adminApi('pricing').then(function (d) {
+                ADMIN_PACKAGES = d.packages || [];
+                Object.assign(pricingMatrix, d.factors || {});
+                adminDataLoaded = true;
+            });
+        }
+        // التحقق من الجلسة المحفوظة عند فتح الصفحة
+        if (getAdminToken()) {
+            adminApi('verify').catch(function () { clearAdminSession(); });
         }
 
         // ============================================================
@@ -4970,10 +4981,20 @@
         // ============================================================
         // ===== لوحة الإدارة + حاسبة عرض السعر =====
         // ============================================================
-        // ملاحظة: لوحة الإدارة مفتوحة بدون كلمة مرور أو تسجيل دخول (بطلب صريح من صاحب الموقع) —
-        // هذا رابط داخلي غير معلن في التنقل الرئيسي، لكنه غير محمي فعلياً؛ لا تضع فيه بيانات حساسة.
+        // لوحة الإدارة تتطلب دخول الإدارة الموحّد، والأسعار تُحمَّل من الخادم بعد الدخول فقط.
         function openAdminPanel(event) {
             if (event) event.preventDefault();
+            if (!isAdminLoggedIn()) {
+                pendingToolAfterLogin = 'adminPanel';
+                openModalById('adminToolLoginModal');
+                return;
+            }
+            loadAdminData().then(renderAdminPanel).catch(function (e) {
+                if (!isAdminLoggedIn()) { pendingToolAfterLogin = 'adminPanel'; openModalById('adminToolLoginModal'); }
+                else alert('تعذّر تحميل بيانات الإدارة: ' + e.message);
+            });
+        }
+        function renderAdminPanel() {
             const saved = localStorage.getItem('nsaq_erm_url') || '';
             const input = document.getElementById('ermUrlInput');
             if (input) input.value = saved;
@@ -5555,6 +5576,7 @@
   function logout() {
     token = null;
     try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    if (typeof clearAdminSession === 'function') clearAdminSession();
     closeDrawer();
     $('crm-appView').classList.add('crm-hidden');
     $('crm-loginView').classList.remove('crm-hidden');
@@ -5905,7 +5927,13 @@
   (function () {
     var osv = window.openSectionView, bth = window.backToHub;
     function hero(show) { var h = document.querySelector('.hero'); if (h) h.style.display = show ? '' : 'none'; }
-    window.openSectionView = function (id) { hero(id !== 'viewCrm'); osv(id); };
+    window.openSectionView = function (id) {
+      hero(id !== 'viewCrm'); osv(id);
+      if (id === 'viewCrm' && !token) {
+        try { token = sessionStorage.getItem(TOKEN_KEY); } catch (e) {}
+        if (token) showApp();
+      }
+    };
     window.backToHub = function () { hero(true); bth(); };
   })();
   if (location.hash === '#crm' && typeof openSectionView === 'function') openSectionView('viewCrm');
